@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>門片間距方案挑選 (自動扣框版)</title>
+    <style>
+        :root { --primary: #0284c7; --bg: #f8fafc; }
+        body { font-family: sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .container { background: white; padding: 25px; border-radius: 16px; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); width: 100%; max-width: 450px; }
+        h2 { text-align: center; color: #0f172a; margin-bottom: 20px; }
+        .input-row { display: flex; gap: 10px; margin-bottom: 15px; }
+        .input-box { flex: 1; }
+        label { display: block; font-size: 13px; color: #64748b; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; box-sizing: border-box; font-size: 16px; background: #fff; }
+        input:focus { outline: none; border-color: var(--primary); ring: 2px solid #bae6fd; }
+        .net-width-info { background: #f1f5f9; padding: 10px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-size: 14px; color: #475569; border: 1px dashed #cbd5e1; }
+        .result-section { margin-top: 10px; }
+        .plan-card { background: white; border: 1px solid #e2e8f0; padding: 15px; border-radius: 10px; margin-bottom: 12px; transition: transform 0.2s; position: relative; overflow: hidden; }
+        .plan-card::before { content: ""; position: absolute; left: 0; top: 0; height: 100%; width: 4px; background: var(--primary); }
+        .plan-title { font-weight: bold; color: var(--primary); margin-bottom: 5px; display: flex; justify-content: space-between; align-items: center; }
+        .plan-detail { font-size: 16px; color: #1e293b; line-height: 1.6; }
+        .highlight { color: #0284c7; font-weight: 800; font-size: 18px; }
+        .no-result { text-align: center; color: #ef4444; padding: 30px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>門片中間料計算</h2>
+    
+    <div class="input-box" style="margin-bottom:15px;">
+        <label>門片總寬 (mm)</label>
+        <input type="number" id="W" value="5000" placeholder="例如: 5000" oninput="runCalc()">
+    </div>
+    
+    <div class="input-row">
+        <div class="input-box">
+            <label>框扣除量 (mm)</label>
+            <input type="number" id="D" value="80" oninput="runCalc()">
+        </div>
+        <div class="input-box">
+            <label>中間料寬 (mm)</label>
+            <input type="number" id="M" value="50" oninput="runCalc()">
+        </div>
+    </div>
+
+    <div class="net-width-info">
+        計算淨寬：<span id="netW" style="font-weight:bold; color:#0f172a;">-</span> mm
+    </div>
+
+    <div id="results" class="result-section">
+        </div>
+</div>
+
+<script>
+function runCalc() {
+    const W = parseFloat(document.getElementById('W').value) || 0;
+    const D = parseFloat(document.getElementById('D').value) || 0;
+    const m = parseFloat(document.getElementById('M').value) || 0;
+    const resultsDiv = document.getElementById('results');
+    const netWDisplay = document.getElementById('netW');
+    
+    // 計算扣除後的淨寬
+    const netW = W - D;
+    netWDisplay.innerText = netW > 0 ? netW : 0;
+
+    if (netW <= 0 || !m) {
+        resultsDiv.innerHTML = "";
+        return;
+    }
+
+    let html = "";
+    let found = false;
+
+    // 檢索 0 到 15 支料的可能性
+    for (let n = 0; n <= 15; n++) {
+        // 間距 = (淨寬 - 總料寬) / 間隔數
+        let s = (netW - (n * m)) / (n + 1);
+        
+        // 判斷間距是否在 900mm - 1500mm
+        if (s >= 900 && s <= 1500) {
+            found = true;
+            html += `
+                <div class="plan-card">
+                    <div class="plan-title">
+                        <span>中間料：${n} 支</span>
+                        <span style="font-size:12px; background:#e0f2fe; padding:2px 8px; border-radius:10px;">符合區間</span>
+                    </div>
+                    <div class="plan-detail">
+                        平均間距：<span class="highlight">${s.toFixed(1)}</span> mm<br>
+                        <small style="color: #94a3b8">分割空間：${n+1} 格</small>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    if (!found) {
+        html = `<div class="no-result">❌ 目前淨寬 ${netW}mm 下<br>無符合 900-1500mm 間距的方案</div>`;
+    }
+
+    resultsDiv.innerHTML = html;
+}
+
+runCalc();
+</script>
+
+</body>
+</html>
